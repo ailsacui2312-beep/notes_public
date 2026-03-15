@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>硬件基础手册</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2128;
+    --border: #2a2d35;
+    --accent: #e8c170;
+    --accent2: #5eb8a0;
+    --accent3: #7b8fe8;
+    --accent4: #e87b6b;
+    --text: #d4d0c8;
+    --text-dim: #7a7870;
+    --text-bright: #f0ece0;
+    --mono: 'JetBrains Mono', monospace;
+    --serif: 'Noto Serif SC', serif;
+    --sans: 'Noto Sans SC', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 300;
+    line-height: 1.8;
+    font-size: 15px;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 60px 32px 120px; }
+  header { margin-bottom: 64px; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+  .tag { font-family: var(--mono); font-size: 11px; color: var(--accent2); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; display: block; }
+  h1 { font-family: var(--serif); font-size: clamp(26px, 5vw, 42px); color: var(--text-bright); font-weight: 600; line-height: 1.2; margin-bottom: 14px; }
+  .subtitle { color: var(--text-dim); font-size: 14px; }
+  .toc { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 28px 32px; margin-bottom: 64px; }
+  .toc-title { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 16px; }
+  .toc-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 32px; }
+  .toc-list a { color: var(--text-dim); text-decoration: none; font-size: 13px; transition: color 0.2s; display: flex; align-items: center; gap: 8px; }
+  .toc-list a::before { content: '→'; color: var(--border); font-family: var(--mono); font-size: 11px; transition: color 0.2s; }
+  .toc-list a:hover { color: var(--accent); }
+  .toc-list a:hover::before { color: var(--accent); }
+  .section { margin-bottom: 72px; }
+  .section-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .section-num { font-family: var(--mono); font-size: 12px; color: var(--accent); opacity: 0.7; }
+  h2 { font-family: var(--serif); font-size: 22px; color: var(--text-bright); font-weight: 600; }
+  h3 { font-size: 12px; font-weight: 500; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.1em; margin: 28px 0 12px; font-family: var(--mono); }
+  p { margin-bottom: 14px; color: var(--text); font-weight: 300; }
+  .analogy { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent3); padding: 20px 24px; margin: 20px 0; font-size: 14px; }
+  .analogy-label { font-family: var(--mono); font-size: 10px; color: var(--accent3); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 20px 0; }
+  .card { background: var(--surface); border: 1px solid var(--border); padding: 20px; transition: border-color 0.2s; }
+  .card:hover { border-color: var(--accent); }
+  .card-title { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 8px; }
+  .card p { font-size: 13px; color: var(--text-dim); margin: 0; }
+  .table-wrap { overflow-x: auto; margin: 20px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); color: var(--accent); font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--text); font-weight: 300; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface); }
+  .code-block { background: #0a0b0d; border: 1px solid var(--border); border-top: 2px solid var(--accent2); padding: 24px; margin: 20px 0; overflow-x: auto; }
+  .code-label { font-family: var(--mono); font-size: 10px; color: var(--text-dim); letter-spacing: 0.1em; margin-bottom: 14px; text-transform: uppercase; }
+  pre { font-family: var(--mono); font-size: 13px; line-height: 1.7; color: var(--text); }
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .num { color: var(--accent); }
+  .str { color: #c3e88d; }
+  .cm { color: #546e7a; font-style: italic; }
+  .var { color: var(--accent2); }
+  .tip { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 18px 22px; margin: 20px 0; font-size: 13px; }
+  .tip-label { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
+  .danger { border-left-color: var(--accent4); }
+  .danger .tip-label { color: var(--accent4); }
+  .summary { background: var(--surface2); border: 1px solid var(--accent2); padding: 20px 24px; margin: 28px 0 0; font-size: 14px; color: var(--text-bright); line-height: 1.7; }
+  .summary::before { content: '一句话总结'; font-family: var(--mono); font-size: 10px; color: var(--accent2); letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 8px; }
+  .product { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent4); padding: 20px 24px; margin: 20px 0; }
+  .product-label { font-family: var(--mono); font-size: 10px; color: var(--accent4); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .product p { font-size: 13px; margin-bottom: 6px; }
+  .product p:last-child { margin-bottom: 0; }
+  .badge { display: inline-block; font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; padding: 2px 8px; margin-right: 4px; }
+  .badge-gpio { background: #1a3d38; color: var(--accent2); }
+  .badge-i2c { background: #2a2550; color: var(--accent3); }
+  .badge-uart { background: #3d2218; color: var(--accent4); }
+  .badge-spi { background: #1a2a3d; color: #5baee8; }
+  .badge-power { background: #3d3018; color: var(--accent); }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 0; margin: 20px 0; }
+  .flow-step { background: var(--surface); border: 1px solid var(--border); padding: 10px 16px; font-size: 12px; font-family: var(--mono); color: var(--text); white-space: nowrap; }
+  .flow-arrow { color: var(--text-dim); font-family: var(--mono); padding: 0 8px; font-size: 14px; }
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; background: var(--border); z-index: 100; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent)); width: 0%; transition: width 0.1s; }
+  .back-top { position: fixed; bottom: 32px; right: 32px; background: var(--surface2); border: 1px solid var(--border); color: var(--text-dim); font-family: var(--mono); font-size: 11px; padding: 10px 14px; cursor: pointer; text-decoration: none; transition: all 0.2s; z-index: 100; opacity: 0; pointer-events: none; }
+  .back-top.visible { opacity: 1; pointer-events: all; }
+  .back-top:hover { border-color: var(--accent); color: var(--accent); }
+  code { font-family: var(--mono); font-size: 12px; color: var(--accent2); background: var(--surface2); padding: 1px 5px; }
+  @media (max-width: 600px) {
+    .toc-list { grid-template-columns: 1fr; }
+    .wrap { padding: 40px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress"><div class="progress-bar" id="pb"></div></div>
+
+<div class="wrap">
+
+  <header>
+    <span class="tag">AI管家项目 · 硬件基础</span>
+    <h1>硬件入门手册</h1>
+    <p class="subtitle">从单片机到烧录，建立跟硬件工程师对话的基础认知</p>
+  </header>
+
+  <div class="toc">
+    <div class="toc-title">目录</div>
+    <ul class="toc-list">
+      <li><a href="#s1">01 · 单片机是什么</a></li>
+      <li><a href="#s2">02 · MCU / SoC / 开发板</a></li>
+      <li><a href="#s3">03 · GPIO</a></li>
+      <li><a href="#s4">04 · 通信协议</a></li>
+      <li><a href="#s5">05 · 电源</a></li>
+      <li><a href="#s6">06 · 烧程序</a></li>
+      <li><a href="#s7">07 · 中断 vs 轮询</a></li>
+      <li><a href="#s8">08 · 从原型到量产</a></li>
+    </ul>
+  </div>
+
+  <!-- Section 1 -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>单片机是什么</h2>
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">类比</div>
+      MacBook 是一台电脑——CPU、内存、硬盘分开的芯片组合而成。<strong style="color:var(--text-bright)">单片机就是把这一切压缩到一颗芯片里</strong>：CPU + RAM + Flash + GPIO，指甲盖大小，几块钱一颗。
+    </div>
+    <p>单片机（MCU，Microcontroller Unit）能力很弱，跑不了操作系统，跑不了 AI 模型，但极其擅长一件事：</p>
+    <div class="cards">
+      <div class="card"><div class="card-title">监听外部信号</div><p>检测温度、按钮、门磁、红外……</p></div>
+      <div class="card"><div class="card-title">做判断</div><p>温度超过 30° → 打开风扇</p></div>
+      <div class="card"><div class="card-title">控制输出</div><p>控制继电器、LED、蜂鸣器……</p></div>
+    </div>
+    <p>你家里的微波炉、电饭锅、门铃、遥控器里面，大概率都有一颗单片机在默默工作。</p>
+    <div class="summary">单片机 = 一颗芯片里装了一台极简电脑，专门用来"感知环境 + 控制设备"，便宜、低耗、可靠，但算力很弱。</div>
+  </div>
+
+  <!-- Section 2 -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>MCU / SoC / 开发板</h2>
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">类比：餐厅</div>
+      MCU = 只有一个厨师，啥都自己干<br>
+      SoC = 厨师 + 服务员 + 收银台，都在一个屋子里<br>
+      开发板 = 整栋餐厅大楼，厨房/大堂/停车场全配好，拎包入住
+    </div>
+    <h3>SoC — 系统级芯片</h3>
+    <p>SoC（System on Chip）是加强版单片机，一颗芯片里可能集成了多核 CPU、GPU、NPU（专门跑 AI 推理）、WiFi/蓝牙、摄像头接口……你手机里的芯片就是 SoC。</p>
+    <h3>开发板</h3>
+    <p>开发板不是一颗芯片，是一块电路板——上面焊好了 SoC 或单片机，配了 USB 接口、引脚排针、稳压电路。<strong style="color:var(--text-bright)">让你不用自己设计电路，直接开始写程序验证想法。</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>开发板</th><th>核心芯片</th><th>定位</th><th>与AI管家的关系</th></tr></thead>
+        <tbody>
+          <tr><td>Arduino Uno</td><td>MCU（ATmega）</td><td>入门，控制传感器</td><td>可接传感器验证</td></tr>
+          <tr><td>ESP32-CAM</td><td>SoC（ESP32）</td><td>WiFi + 摄像头</td><td>⭐ 最直接相关</td></tr>
+          <tr><td>树莓派</td><td>SoC（BCM）</td><td>能跑 Linux</td><td>接近真实产品</td></tr>
+          <tr><td>Jetson Nano</td><td>SoC（Tegra）</td><td>专门跑 AI 推理</td><td>本地推理候选</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="summary">MCU 是最简单的芯片 → SoC 是集成了更多功能的强力芯片 → 开发板是把芯片焊好、加上各种接口、让你能直接动手用的电路板。</div>
+  </div>
+
+  <!-- Section 3 -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>GPIO</h2>
+    </div>
+    <p>GPIO（General Purpose Input/Output，通用输入输出）是芯片跟外部世界"说话"的接口。开发板边上那两排金属针脚，每一根都是一个触点，可以跟传感器、灯、马达、屏幕连接。</p>
+    <div class="cards">
+      <div class="card"><div class="card-title">输入模式（IN）</div><p>外部设备 → 发信号给芯片。例：按钮按下 → 引脚检测到电压变化 → 芯片知道"有人按了"</p></div>
+      <div class="card"><div class="card-title">输出模式（OUT）</div><p>芯片 → 发信号给外部设备。例：芯片输出高电压 → LED 灯亮起来</p></div>
+    </div>
+    <h3>高电平 / 低电平</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>状态</th><th>电压</th><th>代表</th></tr></thead>
+        <tbody>
+          <tr><td>高电平（HIGH）</td><td>3.3V 或 5V</td><td>数字 1 / 开</td></tr>
+          <tr><td>低电平（LOW）</td><td>0V</td><td>数字 0 / 关</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>控制 LED 闪烁（Hello World）</h3>
+    <div class="code-block">
+      <div class="code-label">MicroPython · ESP32</div>
+      <pre><span class="kw">from</span> machine <span class="kw">import</span> <span class="fn">Pin</span>
+<span class="kw">import</span> time
+
+<span class="var">led</span> = <span class="fn">Pin</span>(<span class="num">4</span>, Pin.OUT)   <span class="cm"># 4号引脚，输出模式</span>
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    led.<span class="fn">value</span>(<span class="num">1</span>)        <span class="cm"># 高电平 → 灯亮</span>
+    time.<span class="fn">sleep</span>(<span class="num">1</span>)
+    led.<span class="fn">value</span>(<span class="num">0</span>)        <span class="cm"># 低电平 → 灯灭</span>
+    time.<span class="fn">sleep</span>(<span class="num">1</span>)</pre>
+    </div>
+    <h3>读传感器（输入模式）</h3>
+    <div class="code-block">
+      <div class="code-label">MicroPython · 人体红外传感器</div>
+      <pre><span class="kw">from</span> machine <span class="kw">import</span> <span class="fn">Pin</span>
+
+<span class="var">pir</span> = <span class="fn">Pin</span>(<span class="num">13</span>, Pin.IN)   <span class="cm"># 13号引脚，输入模式</span>
+
+<span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">if</span> pir.<span class="fn">value</span>() == <span class="num">1</span>:
+        <span class="fn">print</span>(<span class="str">"有人！触发摄像头"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="str">"没人"</span>)</pre>
+    </div>
+    <div class="product">
+      <div class="product-label">AI管家 关联</div>
+      <p>门磁传感器 → 门开了 → 引脚从低变高 → 主机收到 → Qwen2.5 判断：正常出门还是异常？</p>
+      <p>继电器控制 → 主机发指令 → 引脚输出高电平 → 继电器闭合 → 灯开了</p>
+    </div>
+    <div class="summary">GPIO 就是芯片上的感觉器官——输入时是耳朵（听外部信号），输出时是嘴巴（控制外部设备），传递的语言只有两个词：高电平和低电平。</div>
+  </div>
+
+  <!-- Section 4 -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>通信协议</h2>
+    </div>
+    <p>GPIO 只能传递 0 和 1。但现实中的数据复杂得多——温度 23.7°、陀螺仪三轴数据、摄像头图像……需要把数据编码成一串脉冲，按约定好的规则发送。这个规则就是通信协议。</p>
+    <h3>UART — 最简单，像发短信</h3>
+    <div class="analogy"><div class="analogy-label">类比</div>两个人打电话。点对点，各说各的，不需要协调时钟。</div>
+    <p><span class="badge badge-uart">UART</span> 两根线：TX（发送）和 RX（接收）。一对一通信，速度慢但简单可靠。常见用途：调试输出、GPS 模块、蓝牙模块。</p>
+    <h3>I2C — 像开会，一主多从</h3>
+    <div class="analogy"><div class="analogy-label">类比</div>一个老师管多个学生，每个学生有名字（地址），老师喊名字才响应。</div>
+    <p><span class="badge badge-i2c">I2C</span> 两根线：SCL（时钟）和 SDA（数据）。一条总线挂多个设备，每个设备有地址。适合传感器数据采集。</p>
+    <div class="tip"><div class="tip-label">AI管家 关联</div>温湿度、CO2、空气质量传感器，基本都是 I2C，挂在同一组线上。</div>
+    <h3>SPI — 高速公路，快但占线多</h3>
+    <div class="analogy"><div class="analogy-label">类比</div>多车道高速公路，速度最快，但需要更多引脚。</div>
+    <p><span class="badge badge-spi">SPI</span> 四根线：MOSI / MISO / SCK / CS。速度最快，适合大量数据传输。摄像头、屏幕、SD 卡常用。</p>
+    <h3>三者对比</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>协议</th><th>线数</th><th>速度</th><th>设备数</th><th>典型用途</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-uart">UART</span></td><td>2</td><td>慢</td><td>点对点</td><td>调试、GPS、蓝牙</td></tr>
+          <tr><td><span class="badge badge-i2c">I2C</span></td><td>2</td><td>中</td><td>多设备</td><td>各类传感器</td></tr>
+          <tr><td><span class="badge badge-spi">SPI</span></td><td>4</td><td>快</td><td>多设备</td><td>摄像头、屏幕、存储</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="summary">UART 是两个人打电话，I2C 是一个老师管多个学生，SPI 是多车道高速公路——速度、复杂度、适用场景各不同。</div>
+  </div>
+
+  <!-- Section 5 -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>电源</h2>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="card-title">电压（V）</div><p>电的"压力"，推动电流流动的力。类比水压。</p></div>
+      <div class="card"><div class="card-title">电流（A/mA）</div><p>电的"流量"，实际流过去了多少电。类比水流量。</p></div>
+      <div class="card"><div class="card-title">功率（W）</div><p>电压 × 电流，设备实际消耗的能量。</p></div>
+    </div>
+    <h3>常见电压</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>电压</th><th>在哪里出现</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-power">5V</span></td><td>USB 供电标准、Arduino、很多模块</td></tr>
+          <tr><td><span class="badge badge-power">3.3V</span></td><td>ESP32、大多数现代 SoC、传感器</td></tr>
+          <tr><td><span class="badge badge-power">12V</span></td><td>路由器电源、LED 灯条、继电器模块</td></tr>
+          <tr><td><span class="badge badge-power">220V</span></td><td>家用交流电</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tip danger">
+      <div class="tip-label">⚠ 危险</div>
+      3.3V 和 5V 不能随便混用。ESP32 的 GPIO 是 3.3V——如果接入 5V 信号，轻则数据错乱，重则直接烧芯片。
+    </div>
+    <div class="tip danger">
+      <div class="tip-label">⚠ 常见坑：电流不够</div>
+      ESP32-CAM 开摄像头时峰值需要 800mA，电脑 USB 口只能提供 500mA。结果：程序莫名崩溃重启，看起来像代码 bug，其实是电源问题。解决：用手机充电头（2A 以上）供电。
+    </div>
+    <h3>稳压</h3>
+    <p>现实中的电源是"脏"的——电压会抖动、有噪声。需要稳压芯片（LDO 或 DC-DC）把不稳定的输入变成稳定输出。开发板已经帮你做好了，量产时需要自己设计。</p>
+    <div class="tip">
+      <div class="tip-label">黄金调试原则</div>
+      硬件调试时遇到莫名其妙的崩溃、重启、数据错误——第一件事先查电源，不要急着看代码。
+    </div>
+    <div class="summary">电压决定设备能不能工作，电流决定能不能稳定工作，稳压决定能不能长期可靠工作——三个都对了，硬件才真正活着。</div>
+  </div>
+
+  <!-- Section 6 -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>烧程序</h2>
+    </div>
+    <div class="analogy">
+      <div class="analogy-label">类比</div>
+      你买了一台新电饭锅——工厂在生产时把"煮饭逻辑"写进去了。烧程序就是你自己扮演那个工厂，把代码通过 USB 写入芯片内部的 Flash 存储。写进去后永久有效，断电不丢失。
+    </div>
+    <h3>完整流程</h3>
+    <div class="flow">
+      <div class="flow-step">写代码 .ino/.py</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">编译成 .bin</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">USB 传入芯片</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">重启运行</div>
+    </div>
+    <p style="margin-top:14px">Arduino IDE 帮你把前三步一键完成，点上传按钮，全自动。</p>
+    <h3>什么是编译</h3>
+    <p>你写的代码是给人看的（<code>led.value(1)</code>），芯片只认二进制（<code>01001101…</code>）。编译就是把人类语言翻译成芯片语言。</p>
+    <h3>为什么需要"烧录模式"</h3>
+    <p>ESP32 上电后默认进入"运行模式"——跑已有程序。要写入新程序，需要先切换到"烧录模式"（上电时把 GPIO 0 拉低）。MB 烧录底板上有按钮自动完成这件事。</p>
+    <h3>推荐硬件清单</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>东西</th><th>搜索词</th><th>价格</th></tr></thead>
+        <tbody>
+          <tr><td>开发板</td><td>ESP32-CAM CH340</td><td>约 35 元</td></tr>
+          <tr><td>下载器</td><td>ESP32-CAM MB 烧录底板</td><td>约 15 元</td></tr>
+          <tr><td>数据线</td><td>Micro USB 数据线（非充电线）</td><td>家里应该有</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="summary">烧程序 = 把代码编译成芯片能懂的语言，通过 USB 写入芯片的存储里，重启后永久生效。</div>
+  </div>
+
+  <!-- Section 7 -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>中断 vs 轮询</h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-title">轮询（Polling）</div>
+        <p>芯片一刻不停地查询引脚状态。类比：每隔一秒跑去门口看有没有快递，一整天不停地跑。CPU 全速转，耗电。</p>
+      </div>
+      <div class="card">
+        <div class="card-title">中断（Interrupt）</div>
+        <p>芯片平时休眠，信号来了硬件自动唤醒。类比：装了门铃，该干嘛干嘛，快递来了才去开门。大部分时间省电。</p>
+      </div>
+    </div>
+    <h3>中断代码</h3>
+    <div class="code-block">
+      <div class="code-label">MicroPython · 中断示例</div>
+      <pre><span class="kw">from</span> machine <span class="kw">import</span> <span class="fn">Pin</span>
+
+<span class="kw">def</span> <span class="fn">有人来了</span>(pin):
+    <span class="fn">print</span>(<span class="str">"检测到有人！触发摄像头"</span>)
+
+<span class="var">pir</span> = <span class="fn">Pin</span>(<span class="num">13</span>, Pin.IN)
+pir.<span class="fn">irq</span>(
+    trigger=Pin.IRQ_RISING,   <span class="cm"># 低→高时触发</span>
+    handler=有人来了           <span class="cm"># 触发后执行的函数</span>
+)
+
+<span class="cm"># 主程序可以去干别的，或者休眠</span>
+<span class="fn">print</span>(<span class="str">"系统待机中..."</span>)</pre>
+    </div>
+    <h3>触发条件</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>参数</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><code>IRQ_RISING</code></td><td>电平从低变高时触发（有人进入）</td></tr>
+          <tr><td><code>IRQ_FALLING</code></td><td>电平从高变低时触发（有人离开）</td></tr>
+          <tr><td><code>IRQ_RISING | IRQ_FALLING</code></td><td>任何变化都触发</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="product">
+      <div class="product-label">AI管家 低功耗设计</div>
+      <p>轮询版本耗电约 200mA，中断 + 休眠版本约 5mA，差了 40 倍。</p>
+      <p>大部分时间芯片休眠 → 门磁触发 / PIR 检测到人 / 声音超阈值 → 唤醒系统 → 调用 Qwen2.5 判断。</p>
+    </div>
+    <div class="summary">中断 = 门铃。不用一直去看，事件发生了硬件自动叫你，芯片大部分时间可以休眠省电。</div>
+  </div>
+
+  <!-- Section 8 -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>从原型到量产</h2>
+    </div>
+    <p>复杂的硬件项目本质上是"搭积木"——开发板是核心，往上面堆各种传感器和执行器模块。</p>
+    <div class="cards">
+      <div class="card"><div class="card-title">传感器（感知）</div><p>温湿度、气压、光线、声音、红外、距离、烟雾……通过 I2C 或 GPIO 接入。</p></div>
+      <div class="card"><div class="card-title">执行器（动作）</div><p>继电器、舵机、蜂鸣器、显示屏、LED 灯条……接收 GPIO 信号控制。</p></div>
+    </div>
+    <h3>开发阶段 vs 量产阶段</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>开发阶段</th><th>量产阶段</th></tr></thead>
+        <tbody>
+          <tr><td>形态</td><td>面包板 + 模块 + 杜邦线</td><td>定制 PCB</td></tr>
+          <tr><td>连接</td><td>导线插拔</td><td>铜走线蚀刻在板上</td></tr>
+          <tr><td>体积</td><td>大，杂乱</td><td>缩小几十倍</td></tr>
+          <tr><td>可靠性</td><td>能跑但脆弱</td><td>稳定可量产</td></tr>
+          <tr><td>目的</td><td>验证概念</td><td>正式产品</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>ESP32 vs STM32</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>ESP32</th><th>STM32</th></tr></thead>
+        <tbody>
+          <tr><td>上手难度</td><td>低，Python 能写</td><td>高，主要用 C</td></tr>
+          <tr><td>特长</td><td>WiFi/蓝牙内置，IoT 首选</td><td>实时控制精确，工业常用</td></tr>
+          <tr><td>典型场景</td><td>智能家居、联网设备</td><td>无人机飞控、工业自动化</td></tr>
+          <tr><td>现阶段建议</td><td>⭐ 先学这个</td><td>暂时不需要碰</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="product">
+      <div class="product-label">AI管家 硬件路线</div>
+      <p>先用 ESP32-CAM 开发板把功能跑通验证 → 确认方案后交给硬件工程师画 PCB → 量产。</p>
+      <p>你 spouse 在 Hikvision/Tuya 的经验在 PCB 阶段最值钱。</p>
+    </div>
+    <div class="summary">先用开发板搭积木验证，再画 PCB 集成量产——这是所有硬件产品的标准路线。</div>
+  </div>
+
+</div>
+
+<a href="#" class="back-top" id="backTop">↑ 顶部</a>
+
+<script>
+  window.addEventListener('scroll', () => {
+    const s = document.documentElement;
+    const pct = (s.scrollTop / (s.scrollHeight - s.clientHeight)) * 100;
+    document.getElementById('pb').style.width = pct + '%';
+    document.getElementById('backTop').classList.toggle('visible', s.scrollTop > 400);
+  });
+</script>
+</body>
+</html>
